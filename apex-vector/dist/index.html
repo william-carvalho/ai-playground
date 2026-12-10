@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+    <meta name="theme-color" content="#070b10" />
+    <meta name="description" content="Apex Vector — simulador autoral de direção e manobras aéreas em uma arena costeira futurista." />
+    <title>Apex Vector — Drive beyond the road</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%2365f5dc' d='M32 4 58 56H42L32 35 22 56H6L32 4Z'/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main id="game-shell">
+      <canvas id="scene" aria-label="Simulador 3D Apex Vector"></canvas>
+
+      <div class="grain" aria-hidden="true"></div>
+      <div id="loading" class="loading-screen">
+        <div class="loading-mark"><i></i><i></i><i></i></div>
+        <p>CARREGANDO ARENA</p>
+      </div>
+
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Apex Vector">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3 43 39H31l-7-14-7 14H5L24 3Z"/><path class="brand-cut" d="M24 13 33 31h-6l-3-7-3 7h-6l9-18Z"/></svg>
+          <span><strong>APEX</strong><small>VECTOR</small></span>
+        </a>
+        <div class="top-actions">
+          <button id="camera-btn" class="icon-button" aria-label="Trocar câmera"><span>CÂMERA</span><kbd>C</kbd></button>
+          <button id="sound-btn" class="icon-button" aria-label="Ativar ou silenciar som"><span>SOM</span><i class="sound-bars"><b></b><b></b><b></b></i></button>
+          <button id="help-btn" class="round-button" aria-label="Abrir ajuda">?</button>
+        </div>
+      </header>
+
+      <section class="mission-card" aria-live="polite">
+        <span class="eyebrow">DESAFIO ATUAL</span>
+        <div class="mission-line"><strong id="mission-title">Portal costeiro</strong><span id="mission-count">0 / 4</span></div>
+        <div class="progress"><i id="mission-progress"></i></div>
+        <p id="mission-copy">Atravesse os anéis luminosos e alcance a rampa orbital.</p>
+      </section>
+
+      <section class="telemetry" aria-label="Telemetria do veículo">
+        <div class="speed-dial">
+          <span id="speed">000</span>
+          <small>KM/H</small>
+        </div>
+        <div class="telemetry-stack">
+          <div><span>ALT</span><strong id="altitude">0.0 m</strong></div>
+          <div><span>IMPULSO</span><strong id="boost-readout">PRONTO</strong></div>
+        </div>
+        <div class="energy"><span>CARGA VETORIAL</span><div><i id="energy-bar"></i></div></div>
+      </section>
+
+      <aside class="minimap-panel" aria-label="Mapa da arena">
+        <canvas id="minimap" width="176" height="176"></canvas>
+        <div><span class="map-dot cyan"></span>VOCÊ <span class="map-dot amber"></span>ALVO</div>
+      </aside>
+
+      <div id="toast" class="toast" role="status"></div>
+      <div id="air-label" class="air-label"><span>VETOR AÉREO</span><strong>CONTROLE LIBERADO</strong></div>
+
+      <section class="control-strip" aria-label="Controles">
+        <div><kbd>W</kbd><kbd>S</kbd><span>ACELERAR / FREAR</span></div>
+        <div><kbd>A</kbd><kbd>D</kbd><span>DIREÇÃO / GIRO</span></div>
+        <div><kbd>ESPAÇO</kbd><span>ELEVAR</span></div>
+        <div><kbd>SHIFT</kbd><span>BOOST</span></div>
+        <div><kbd>R</kbd><span>REINICIAR</span></div>
+      </section>
+
+      <nav class="touch-controls" aria-label="Controles por toque">
+        <div class="touch-steer">
+          <button data-key="a" aria-label="Virar à esquerda">←</button>
+          <button data-key="d" aria-label="Virar à direita">→</button>
+        </div>
+        <div class="touch-drive">
+          <button data-key="shift" class="boost-touch">BOOST</button>
+          <button data-key="space" class="lift-touch">SUBIR</button>
+          <button data-key="w" class="drive-touch">ACELERAR</button>
+        </div>
+      </nav>
+
+      <section id="intro" class="modal intro-modal" aria-labelledby="intro-title">
+        <div class="modal-card intro-card">
+          <div class="intro-index">AV—01</div>
+          <p class="eyebrow">SIMULADOR EXPERIMENTAL</p>
+          <h1 id="intro-title">A estrada é só<br/><em>o começo.</em></h1>
+          <p>Domine o protótipo Vector X1, cruze a cidade costeira e transforme velocidade em voo.</p>
+          <button id="start-btn" class="primary-button">INICIAR CORRIDA <span>→</span></button>
+          <div class="intro-meta"><span>SEM MARCAS REAIS</span><span>FÍSICA ARCADE</span><span>EXPERIÊNCIA AUTORAL</span></div>
+        </div>
+      </section>
+
+      <section id="help" class="modal help-modal hidden" aria-labelledby="help-title">
+        <div class="modal-card help-card">
+          <button id="help-close" class="close-button" aria-label="Fechar ajuda">×</button>
+          <p class="eyebrow">MANUAL DE VOO</p>
+          <h2 id="help-title">Domine três dimensões.</h2>
+          <div class="help-grid">
+            <article><span>01</span><h3>Ganhe velocidade</h3><p>Use W para acelerar. A direção fica mais responsiva enquanto o carro se move.</p></article>
+            <article><span>02</span><h3>Carregue o salto</h3><p>Segure Shift para ativar o impulso traseiro e atacar a rampa iluminada.</p></article>
+            <article><span>03</span><h3>Controle o ar</h3><p>Espaço sustenta altitude. A e D ajustam a rotação durante o voo.</p></article>
+          </div>
+          <button id="resume-btn" class="primary-button">VOLTAR À PISTA <span>→</span></button>
+          <p class="disclaimer">Projeto independente e fictício. Não afiliado a nenhuma montadora.</p>
+        </div>
+      </section>
+
+      <div id="fatal" class="fatal hidden">
+        <strong>Não foi possível iniciar o modo 3D.</strong>
+        <p>Atualize o navegador ou habilite a aceleração gráfica.</p>
+      </div>
+    </main>
+    <script type="module" src="./game.js"></script>
+  </body>
+</html>
